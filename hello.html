@@ -1,12 +1,211 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My First Hackathon Project</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My First Hackathon Project</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --ink: #e8eef6;
+      --muted: #9aa8b8;
+      --accent: #5eead4;
+      --accent-2: #818cf8;
+      --done: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, #1e3a4c 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, #2a2550 0%, transparent 35%),
+        var(--bg);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(520px, 100%);
+      background: var(--card);
+      border: 1px solid #2d3b4f;
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(94, 234, 212, 0.12);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      line-height: 1.2;
+    }
+
+    .lede {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .list {
+      list-style: none;
+      margin: 0 0 24px;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .list label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #121922;
+      border: 1px solid #2d3b4f;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .list label:hover {
+      border-color: #4b5d75;
+    }
+
+    .list input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--done);
+    }
+
+    .list span.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .progress {
+      height: 8px;
+      background: #121922;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #042f2e;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    .boost {
+      min-height: 1.4em;
+      margin-top: 16px;
+      text-align: center;
+      color: var(--accent-2);
+    }
+  </style>
 </head>
 <body>
+  <main class="app">
+    <div class="badge">Hello GitHub</div>
+    <h1>Garvita’s first hackathon</h1>
+    <p class="lede">A tiny working page while you learn Git, GitHub, and shipping something real.</p>
 
-    <h1>Hello GitHub!</h1>
-    <p>I am learning GitHub for my first hackathon.</p>
+    <h2>First-day checklist</h2>
+    <ul class="list" id="checklist">
+      <li><label><input type="checkbox"> <span>Open this file in a browser</span></label></li>
+      <li><label><input type="checkbox"> <span>Change a line and save</span></label></li>
+      <li><label><input type="checkbox"> <span>Commit to GitHub</span></label></li>
+      <li><label><input type="checkbox"> <span>Show a teammate</span></label></li>
+    </ul>
 
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <div class="meta">
+      <span id="count">0 of 4 done</span>
+      <span>Keep going</span>
+    </div>
+
+    <button type="button" id="boost-btn">Need a pep talk?</button>
+    <p class="boost" id="boost" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const talks = [
+      "You already shipped a page. That’s more than most day-one nerves.",
+      "Hackathons reward starting. You started.",
+      "Small commits beat perfect plans. Tick another box.",
+      "Hello GitHub — next stop, a working demo."
+    ];
+
+    const boxes = document.querySelectorAll("#checklist input");
+    const bar = document.getElementById("bar");
+    const count = document.getElementById("count");
+    const boost = document.getElementById("boost");
+
+    function render() {
+      const done = [...boxes].filter((b) => b.checked).length;
+      bar.style.width = (done / boxes.length) * 100 + "%";
+      count.textContent = done + " of " + boxes.length + " done";
+      boxes.forEach((box) => {
+        box.nextElementSibling.classList.toggle("done", box.checked);
+      });
+    }
+
+    boxes.forEach((box) => box.addEventListener("change", render));
+    document.getElementById("boost-btn").addEventListener("click", () => {
+      boost.textContent = talks[Math.floor(Math.random() * talks.length)];
+    });
+    render();
+  </script>
 </body>
 </html>
